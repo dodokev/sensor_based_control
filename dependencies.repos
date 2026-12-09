@@ -6,7 +6,7 @@ repositories:
   geographic_info:
     type: git
     url: https://github.com/ros-geographic-info/geographic_info.git
-    version: ros2
+    version: jazzy
   rf2o_laser_odometry:
     type: git
     url: https://github.com/MAPIRlab/rf2o_laser_odometry.git
@@ -18,16 +18,16 @@ repositories:
   turtlebot3:
     type: git
     url: https://github.com/ROBOTIS-GIT/turtlebot3.git
-    version: main
+    version: jazzy
   turtlebot3_msgs:
     type: git
     url: https://github.com/ROBOTIS-GIT/turtlebot3_msgs.git
-    version: main
+    version: jazzy
   turtlebot3_autorace:
     type: git
     url: https://github.com/ROBOTIS-GIT/turtlebot3_autorace.git
-    version: main
+    version: jazzy
   turtlebot3_simulations:
     type: git
     url: https://github.com/ROBOTIS-GIT/turtlebot3_simulations.git
-    version: main
+    version: jazzy

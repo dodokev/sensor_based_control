@@ -2,16 +2,16 @@
 
 ROS 2 Kilted workspace packages and setup instructions for Ubuntu 24.04 (Noble).
 
-> This branch (`kilted-devel`) targets Kilted. The repository's `main` branch remains the Humble setup.
+> This branch (`kilted-devel`) targets Kilted. Do not reuse setup instructions or source branches from `main` as if they were Kilted-compatible.
 
 ## Install ROS 2 and system dependencies
 
-First install ROS 2 Kilted on Ubuntu 24.04 using the [official deb-package instructions](https://docs.ros.org/en/kilted/Installation/Ubuntu-Install-Debs.html). Then install the workspace tools and the dependencies used by this project:
+Install ROS 2 Kilted using the [official Ubuntu deb-package instructions](https://docs.ros.org/en/kilted/Installation/Ubuntu-Install-Debs.html).
 
 ```bash
 sudo apt update
 sudo apt install -y \
-  ros-kilted-ros-base \
+  ros-kilted-desktop \
   ros-kilted-ros-gz \
   ros-kilted-robot-localization \
   ros-kilted-turtlebot3 \
@@ -27,11 +27,18 @@ sudo apt install -y \
   git
 ```
 
-`ros-kilted-ros-gz` provides the ROS/Gazebo Sim integration and its compatible Gazebo Sim dependencies. Do not install `gz-sim7` or the Gazebo Classic `gazebo-ros-pkgs` for this Kilted workspace. GeographicLib's Ubuntu package names are `geographiclib-tools` and `libgeographiclib-dev`.
+This project uses Gazebo Sim and the `ros_gz_sim` ROS package, so `ros-kilted-ros-gz` is required. Do not use Gazebo Classic or `gazebo-ros-pkgs` for this simulation.
 
-## Create the workspace and import source dependencies
+Initialize rosdep once on a new machine:
 
-The repositories listed in `dependencies.repos` are built from source. From a terminal:
+```bash
+sudo rosdep init
+rosdep update
+```
+
+## Create the workspace and import dependencies
+
+Clone this branch and use `vcs import` with `dependencies.repos`:
 
 ```bash
 mkdir -p ~/ros2_ws/src
@@ -41,20 +48,11 @@ cd ~/ros2_ws
 vcs import --recursive src < src/sensor_based_control/dependencies.repos
 ```
 
-Initialize rosdep once on a new machine, then install the dependencies declared by all imported packages:
+Install the dependencies declared by the workspace package manifests:
 
 ```bash
-sudo rosdep init 2>/dev/null || true
-rosdep update
 source /opt/ros/kilted/setup.bash
-rosdep install --from-paths src --ignore-src --rosdistro kilted -r -y
-```
-
-The `vcs import` command above is also what `install_dependencies.sh` runs. If you prefer the helper script, run it after cloning; it imports the same repositories and invokes rosdep:
-
-```bash
-cd ~/ros2_ws/src/sensor_based_control
-./install_dependencies.sh ~/ros2_ws
+rosdep install --from-paths src --ignore-src --rosdistro kilted --recurse --default-yes
 ```
 
 ## Build and launch
