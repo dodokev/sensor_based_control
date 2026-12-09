@@ -85,7 +85,7 @@ def generate_launch_description():
     ld.add_action(node_rf2o)
     ld.add_action(node_ekf)
     ld.add_action(node_control)
-    #ld.add_action(node_rviz)
+    ld.add_action(node_rviz)
     ld.add_action(node_tf_rf2o)
 
     return ld
