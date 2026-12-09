@@ -1,4 +1,4 @@
-# sensor_based_control
+# Robust Mobile Robot With Slip Disturbances
 
 ROS 2 Humble workspace packages and setup instructions for Ubuntu 22.04.
 
@@ -46,8 +46,6 @@ cd ~/ros2_ws
 vcs import --recursive src < src/sensor_based_control/dependencies.repos
 source /opt/ros/humble/setup.bash
 rosdep install --from-paths src --ignore-src --rosdistro humble -r -y
-colcon build --symlink-install
-source install/setup.bash
 ```
 
 The `rosdep install` step resolves package-level apt dependencies from the imported packages' manifests. Run it again whenever the source dependencies change.
@@ -55,3 +53,20 @@ The `rosdep install` step resolves package-level apt dependencies from the impor
 ## Dependency branches
 
 The manifest uses Humble branches wherever available. `geographic_info` currently has a `ros2` branch rather than a branch named `humble`; `rf2o_laser_odometry` provides a `ros2` branch. `robot_localization` uses `humble-devel`.
+
+
+## Installation and Launch
+source /opt/ros/humble/setup.bash
+mkdir yourworkspace
+cd yourworkspace
+colcon build
+source install/setup.sh
+
+export ROS_DOMAIN_ID=30
+export TURTLEBOT3_MODEL=burger
+
+In simulation :
+ros2 launch TP_sensor_based_control custom_world.launch.py
+
+On the real robot :
+ros2 launch TP_sensor_based_control control.launch.py
