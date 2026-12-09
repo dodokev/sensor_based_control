@@ -3,14 +3,25 @@
 <package format="3">
   <name>TP_sensor_based_control</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Robust sensor-based control for a mobile robot</description>
   <maintainer email="maxime@todo.todo">maxime</maintainer>
   <license>TODO: License declaration</license>
 
-  <depend>rclpy</depend>
-  <depend>sensor_msgs</depend>
+  <depend>ament_index_python</depend>
   <depend>geometry_msgs</depend>
-  <exec_depend>rviz2</exec_depend>
+  <depend>launch</depend>
+  <depend>launch_ros</depend>
+  <depend>nav_msgs</depend>
+  <depend>numpy</depend>
+  <depend>pandas</depend>
+  <depend>rclpy</depend>
+  <depend>robot_localization</depend>
+  <depend>ros_gz_sim</depend>
+  <depend>rf2o_laser_odometry</depend>
+  <depend>rviz2</depend>
+  <depend>sensor_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>turtlebot3_gazebo</depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
