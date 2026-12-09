@@ -4,7 +4,7 @@ ROS 2 Humble workspace packages and setup instructions for Ubuntu 22.04.
 
 ## Install system and ROS dependencies
 
-This assumes ROS 2 Humble is installed and its apt repository is configured. Install the workspace tools and common runtime dependencies:
+This assumes ROS 2 Humble is installed and its apt repository is configured. Install the workspace tools; ROS package dependencies are resolved from package manifests by `rosdep` below:
 
 ```bash
 sudo apt update
@@ -14,18 +14,7 @@ sudo apt install -y \
   git \
   python3-colcon-common-extensions \
   python3-rosdep \
-  python3-vcstool \
-  ros-humble-desktop \
-  ros-humble-gazebo-ros-pkgs \
-  ros-humble-geographic-msgs \
-  ros-humble-joint-state-publisher \
-  ros-humble-navigation2 \
-  ros-humble-nav2-bringup \
-  ros-humble-robot-state-publisher \
-  ros-humble-rviz2 \
-  ros-humble-slam-toolbox \
-  ros-humble-tf-transformations \
-  ros-humble-xacro
+  python3-vcstool
 ```
 
 Initialize rosdep if needed, then update its package index:
@@ -48,30 +37,33 @@ source /opt/ros/humble/setup.bash
 rosdep install --from-paths src --ignore-src --rosdistro humble -r -y
 ```
 
-The `rosdep install` step resolves package-level apt dependencies from the imported packages' manifests. Run it again whenever the source dependencies change.
+The `rosdep install` step resolves package-level apt dependencies from the imported packages' manifests. Run it again whenever the source dependencies change. This avoids maintaining a separate hard-coded list of ROS apt package names.
 
 ## Dependency branches
 
 The manifest uses Humble branches wherever available. `geographic_info` currently has a `ros2` branch rather than a branch named `humble`; `rf2o_laser_odometry` provides a `ros2` branch. `robot_localization` uses `humble-devel`.
 
-
 ## Installation and Launch
+
+```bash
 source /opt/ros/humble/setup.bash
 
 mkdir yourworkspace
-
 cd yourworkspace
-
 colcon build
-
 source install/setup.sh
-
 export ROS_DOMAIN_ID=30
-
 export TURTLEBOT3_MODEL=burger
+```
 
-In simulation :
+In simulation:
+
+```bash
 ros2 launch TP_sensor_based_control custom_world.launch.py
+```
 
-On the real robot :
+On the real robot:
+
+```bash
 ros2 launch TP_sensor_based_control control.launch.py
+```
