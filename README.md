@@ -57,12 +57,17 @@ The manifest uses Humble branches wherever available. `geographic_info` currentl
 
 ## Installation and Launch
 source /opt/ros/humble/setup.bash
+
 mkdir yourworkspace
+
 cd yourworkspace
+
 colcon build
+
 source install/setup.sh
 
 export ROS_DOMAIN_ID=30
+
 export TURTLEBOT3_MODEL=burger
 
 In simulation :
