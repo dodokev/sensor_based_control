@@ -10,7 +10,7 @@ ROS_SETUP="/opt/ros/${ROS_DISTRO}/setup.bash"
 
 if [[ ! -f "${ROS_SETUP}" ]]; then
   echo "ROS 2 ${ROS_DISTRO} is not installed at /opt/ros/${ROS_DISTRO}." >&2
-  echo "Install ROS 2 ${ROS_DISTRO} and source its setup before running this script." >&2
+  echo "Install ROS 2 ${ROS_DISTRO} first; see the README for the full apt command." >&2
   exit 1
 fi
 
@@ -30,14 +30,13 @@ mkdir -p "${SRC_DIR}"
 # Import every repository listed in dependencies.repos before resolving package manifests.
 vcs import --recursive "${SRC_DIR}" < "${REPO_ROOT}/dependencies.repos"
 
-# Resolve build, export, execution, and test dependencies for every package in the workspace,
-# including the upstream packages imported from dependencies.repos.
+# Install dependencies for all packages in the workspace, including imported repositories.
+# --continue-on-error is rosdep's -r option; --dependency-types takes separate values.
 rosdep install \
   --from-paths "${SRC_DIR}" \
   --ignore-src \
   --rosdistro "${ROS_DISTRO}" \
-  --dependency-types build,build_export,exec,test \
-  --recurse \
+  --dependency-types build build_export exec test \
   --default-yes \
   --continue-on-error
 
