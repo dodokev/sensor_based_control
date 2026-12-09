@@ -316,7 +316,8 @@ class ControlerNode(Node):
         cmd_msg.linear.x = v_lin
         cmd_msg.angular.z = w_ang
 
-        self.pub_cmd.publish(cmd_msg)
+		if (self.t < 160.0)
+        	self.pub_cmd.publish(cmd_msg)
 
 def save_data_to_csv(filename="simulation_data.csv"):
     if not save_t:
