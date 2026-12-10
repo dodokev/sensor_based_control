@@ -15,7 +15,6 @@ GAMMA = 0.001
 
 p_gain = 0.7
 J = np.array([[0, 0], [0, 0], [p_gain, 0], [0, p_gain]])
-# 0.35
 k = np.array([0.35, 0.01, 0.015, 0.01])
 prev_a_hat = np.zeros(4)
 
@@ -39,10 +38,7 @@ def compute_theta(dF):
 
 def compute_B(dF, theta=None):
     theta_ = theta if theta is not None else compute_theta(dF)
-    # Antigravity
     v_ = max(compute_v(dF), 0.01)
-    # Nous : pb si norm(dF) = 0, le controlleur ne commande plus au robot d'avancer(je ne sais mathématiquement pa pourquoi)
-    # v_ = compute_v(dF)
     return np.array([[math.cos(theta_), -v_ * math.sin(theta_)], [math.sin(theta_), v_ * math.cos(theta_)]])
 
 def compute_error(F, dF, F_d, dF_d):
@@ -56,8 +52,6 @@ def compute_a_hat(i, gamma, norm_w):
     a_hat_dot = GAMMA * (gamma[i]*gamma[i] * norm_w*norm_w + theta_cst*gamma[i]*norm_w) / (gamma[i]*norm_w + theta_cst) - GAMMA * k[i] * prev_a_hat[i]
     val = prev_a_hat[i] + dT * a_hat_dot
     return val
-    # Antigravity
-    # return float(np.clip(val, 0.0, 1.5))
 
 def compute_gamma(F, dF, F_d, dF_d, ddF_d):
     err_ = compute_error(F, dF, F_d, dF_d)
@@ -84,14 +78,6 @@ def compute_k0(F, dF, F_d, dF_d, ddF_d):
 
     return result
 
-# Antigravity version
-# def compute_mu(F, dF, F_d, dF_d, ddF_d):
-#     k0_ = compute_k0(F, dF, F_d, dF_d, ddF_d)
-#     w_ = compute_w(F, dF, F_d, dF_d)
-#     norm_w_ = np.linalg.norm(w_)
-#     EPSILON = 0.65  # Boundary layer: smooth linear proportional scaling; eliminates bang-bang saturation
-#     return - k0_ * (w_ / (norm_w_ + EPSILON))
-
 def compute_mu(F, dF, F_d, dF_d, ddF_d):
     k0_ = compute_k0(F, dF, F_d, dF_d, ddF_d)
     w_ = compute_w(F, dF, F_d, dF_d)
@@ -115,33 +101,6 @@ def compute_Un(F, dF, F_d, dF_d, ddF_d, theta=None):
 def command_output(F, dF, F_d, dF_d, ddF_d, theta=None):
     U = compute_Un(F, dF, F_d, dF_d, ddF_d, theta) + compute_nu(F, dF, F_d, dF_d, ddF_d, theta)
     return U
-
-# _ddF = np.array([[1], [0]])
-# _dF = dT * _ddF
-# _F = dT * _dF
-
-# print(_ddF.shape)
-# print(_dF.shape)
-# print(_F.shape)
-
-# print(_ddF_d.shape)
-# print(_dF_d.shape)
-# print(_F_d.shape)
-
-# cmd = command_output(_F, _dF, _F_d, _dF_d, _ddF_d)
-# V_lin = cmd[0] 
-# V_angular = cmd[1]
-# print("Linear velocity :", cmd[0], "| Angular velocity :",cmd[1])
-
-# R = 0.33
-# L = 1.0
-
-# Vleft = V_lin/R - V_angular*L/2*R
-# Vright = Vleft + V_angular*L/R
-# print("Left wheel :", Vleft, "| Right wheel :", Vright)
-
-# R = radius of wheel
-# L = base length wheels
 
 save_traj = []
 save_input = []
@@ -239,13 +198,8 @@ class ControlerNode(Node):
 
         save_state.append([_F, _dF])
 
-        # V_DESIRED = 0.1  # m/s (within TurtleBot3 Burger limits)
-        # _F_d = np.array([[V_DESIRED * self.t], [0.0]])
-        # _dF_d = np.array([[V_DESIRED], [0.0]])
-        # _ddF_d = np.array([[0.0], [0.0]])
-
         eight_shape_size = 3
-        # Figure-8 reference trajectory (lemniscate) 3m x 3m for 4.5m x 4.5m arena
+        # Figure-8 reference trajectory (lemniscate) 3m x 3m
         Ax, Ay = eight_shape_size/2, -eight_shape_size/2
         wx, wy = 0.04, 0.08
         speed_factor = 1.0
@@ -253,7 +207,7 @@ class ControlerNode(Node):
         _dF_d = np.array([[Ax * wx * math.cos(wx * self.t)], [Ay * wy * math.cos(wy * self.t)]])
         _ddF_d = np.array([[-Ax * (wx**2) * math.sin(wx * self.t)], [-Ay * (wy**2) * math.sin(wy * self.t)]])
 	
-        # SAVET
+        # SAVER
         save_traj.append([_F_d, _dF_d, _ddF_d])
 
         self.t += dT
@@ -311,8 +265,6 @@ class ControlerNode(Node):
         save_input.append([v_lin, w_ang])
 
         cmd_msg = Twist()
-        #cmd_msg.header.stamp = self.get_clock().now().to_msg()
-        #cmd_msg.header.frame_id = 'base_link'
         cmd_msg.linear.x = v_lin
         cmd_msg.angular.z = w_ang
 
