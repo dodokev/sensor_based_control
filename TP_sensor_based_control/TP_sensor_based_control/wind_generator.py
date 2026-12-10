@@ -10,11 +10,11 @@ class WindGeneratorNode(Node):
     def __init__(self):
         super().__init__('wind_generator_node')
         # Parameter declarations
-        self.declare_parameter('gust_duration', 0.5)        # Fixed 1.0s gust duration
-        self.declare_parameter('min_calm_time', 50.0)        # Min seconds between gusts
-        self.declare_parameter('max_calm_time', 59.0)        # Max seconds between gusts
-        self.declare_parameter('min_gust_force', 3.0)       # Min lateral force in Newtons
-        self.declare_parameter('max_gust_force', 5.0)       # Max lateral force in Newtons
+        self.declare_parameter('gust_duration', 15.0)        # Fixed 1.0s gust duration
+        self.declare_parameter('min_calm_time', 65.0)        # Min seconds between gusts
+        self.declare_parameter('max_calm_time', 65.0)        # Max seconds between gusts
+        self.declare_parameter('min_gust_force', 0.5)       # Min lateral force in Newtons
+        self.declare_parameter('max_gust_force', 0.5)       # Max lateral force in Newtons
         self.declare_parameter('model_name', 'burger')      # Target model
 
         self.gust_duration = float(self.get_parameter('gust_duration').value)
@@ -27,7 +27,7 @@ class WindGeneratorNode(Node):
         # State: 'CALM' or 'GUST'
         self.state = 'CALM'
         self.timer_period = 0.1  # 10 Hz resolution
-        self.state_time_remaining = random.uniform(2.0, self.max_calm) # initial wait
+        self.state_time_remaining = 65 # initial wait
 
         self.timer = self.create_timer(self.timer_period, self.timer_callback)
 

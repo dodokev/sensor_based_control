@@ -6,7 +6,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.executors import ExternalShutdownException
 
-from geometry_msgs.msg import Twist, PoseStamped 
+from geometry_msgs.msg import TwistStamped, PoseStamped 
 from nav_msgs.msg import Odometry, Path
 from sensor_msgs.msg import Imu
 
@@ -117,7 +117,7 @@ class ControlerNode(Node):
         self.declare_parameter("odom_topic", "/odometry/filtered")
         odom_topic = self.get_parameter("odom_topic").value
 
-        self.pub_cmd = self.create_publisher(Twist, "/cmd_vel", 10)
+        self.pub_cmd = self.create_publisher(TwistStamped, "/cmd_vel", 10)
         self.sub_odom = self.create_subscription(Odometry, odom_topic, self.callback_odom, 10)
         self.sub_imu = self.create_subscription(Imu, "/imu", self.callback_imu, 10)
         self.timer = self.create_timer(dT, self.callback)
@@ -135,7 +135,7 @@ class ControlerNode(Node):
         self.linear_acc_y = 0.0
 
         self.odom_received = False
-        self.get_logger().info(f"Subscribed to odometry on: {odom_topic}")
+        self.get_logger().debug(f"Subscribed to odometry on: {odom_topic}")
 
         # Path publishers for RViz visualization
         self.pub_path = self.create_publisher(Path, "/rf2o_path", 10)
@@ -258,19 +258,16 @@ class ControlerNode(Node):
         v_lin = float(np.clip(self.v_cmd, MIN_LIN_VEL, MAX_LIN_VEL))
         self.v_cmd = v_lin
         
-        err_dist = math.hypot(self.x - _F_d[0, 0], self.y - _F_d[1, 0])
-        print(f"Pose: ({self.x:+.2f}, {self.y:+.2f}) | Des: ({_F_d[0,0]:+.2f}, {_F_d[1,0]:+.2f}) | Err: {err_dist:.3f}m | Lin: {v_lin:+.2f} m/s | Ang: {w_ang:+.2f} rad/s | Yaw: 			{math.degrees(self.theta):+.1f}°", flush=True)
+        # err_dist = math.hypot(self.x - _F_d[0, 0], self.y - _F_d[1, 0])
+        # print(f"Pose: ({self.x:+.2f}, {self.y:+.2f}) | Des: ({_F_d[0,0]:+.2f}, {_F_d[1,0]:+.2f}) | Err: {err_dist:.3f}m | Lin: {v_lin:+.2f} m/s | Ang: {w_ang:+.2f} rad/s | Yaw: 			{math.degrees(self.theta):+.1f}°", flush=True)
 
         # SAVER
         save_input.append([v_lin, w_ang])
 
-        cmd_msg = Twist()
-        cmd_msg.linear.x = v_lin
-        cmd_msg.angular.z = w_ang
+        cmd_msg = TwistStamped()
+        cmd_msg.twist.linear.x = v_lin
+        cmd_msg.twist.angular.z = w_ang
 
-		if (self.t > 160.0)
-			cmd_msg.linear.x = 0.0
-        	cmd_msg.angular.z = 0.0
         self.pub_cmd.publish(cmd_msg)
 
 def save_data_to_csv(filename="simulation_data.csv"):
@@ -323,9 +320,9 @@ def main(args=None):
         pass
     finally:
         try:
-            stop_msg = Twist()
-            stop_msg.twist.linear.x = 0.0
-            stop_msg.twist.angular.z = 0.0
+            stop_msg = TwistStamped()
+            stop_msg.TwistStamped.linear.x = 0.0
+            stop_msg.TwistStamped.angular.z = 0.0
             node.pub_cmd.publish(stop_msg)
         except Exception:
             pass
